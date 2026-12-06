@@ -36,19 +36,9 @@ final readonly class SqlTransactionalListenerInvoker implements TransactionalLis
     #[\Override]
     public function enlist(SqlTransaction $transaction, string $listenerClass, string $method, object $event): bool
     {
-        if (!$this->scope->isRegistered(QueueInterface::class)) {
-            return false;
-        }
+        $queue = $this->queueOn($transaction);
 
-        $queue = $this->scope->get(QueueInterface::class);
-
-        if (!$queue instanceof SqlQueue) {
-            return false;
-        }
-
-        $identity = $queue->databaseIdentity();
-
-        if ($identity === null || $identity !== self::identityOf($transaction)) {
+        if ($queue === null) {
             return false;
         }
 
@@ -56,6 +46,24 @@ final readonly class SqlTransactionalListenerInvoker implements TransactionalLis
         $queue->pushOn($transaction, new InvokeListenerJob($listenerClass, $method, $serialized['class'], $serialized['args']));
 
         return true;
+    }
+
+    /** The request's queue when it is a SqlQueue on the transaction's own database, or null. */
+    private function queueOn(SqlTransaction $transaction): ?SqlQueue
+    {
+        if (!$this->scope->isRegistered(QueueInterface::class)) {
+            return null;
+        }
+
+        $queue = $this->scope->get(QueueInterface::class);
+
+        if (!$queue instanceof SqlQueue) {
+            return null;
+        }
+
+        $identity = $queue->databaseIdentity();
+
+        return $identity !== null && $identity === self::identityOf($transaction) ? $queue : null;
     }
 
     /** An ORM SessionTransaction throws when the transaction it wraps names no database. */
