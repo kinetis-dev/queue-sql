@@ -23,6 +23,9 @@ use Throwable;
  */
 final class RecordingSqlTransaction implements SqlTransaction
 {
+    /** @var list<callable(): void> registered, never run: this fixture models no commit outcome */
+    public array $afterCommit = [];
+
     /** @var list<array{string, array<int|string, mixed>}> */
     public array $executed = [];
 
@@ -98,6 +101,12 @@ final class RecordingSqlTransaction implements SqlTransaction
     public function rollback(): void
     {
         ++$this->rollbacks;
+    }
+
+    #[\Override]
+    public function afterCommit(callable $callback): void
+    {
+        $this->afterCommit[] = $callback;
     }
 
     #[\Override]

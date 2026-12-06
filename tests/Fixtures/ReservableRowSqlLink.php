@@ -110,6 +110,10 @@ final class ReservableRowSqlLink implements SqlLink
                 $this->active = false;
             }
 
+            public function afterCommit(callable $callback): void
+            {
+            }
+
             public function isActive(): bool
             {
                 return $this->active;

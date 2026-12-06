@@ -142,6 +142,19 @@ your writes, `pushOn()` a relay job whose handler does that step — see
 [kinetis.dev/docs/queue-sql.html](https://kinetis.dev/docs/queue-sql.html#handing-off-to-another-backend-atomically)'s
 "Handing off to another backend atomically".
 
+## Enlisting queued listeners
+
+The package's bootstrap binds `kinetis/database-bridge`'s
+`TransactionalListenerInvoker` on every request scope, unless your
+`bootstrap.php` binds it. When `TransactionalEventDispatcher` dispatches
+an event inside a transaction, the job of each `ShouldQueue` listener is
+`pushOn()`ed to that transaction if the bound `QueueInterface` is a
+`SqlQueue` whose `databaseIdentity()` equals the transaction's; otherwise
+the dispatcher pushes it after the commit. The identity names no user,
+so the transaction's user needs `INSERT` on `kinetis_queue_jobs`. See
+[kinetis.dev/docs/queue-sql.html](https://kinetis.dev/docs/queue-sql.html#enlisting-queued-listeners)'s
+"Enlisting queued listeners".
+
 ## Configuration
 
 ```

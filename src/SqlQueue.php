@@ -6,9 +6,11 @@ namespace Kinetis\QueueSql;
 
 use Closure;
 use Kinetis\Instrumentation\Telemetry;
+use Kinetis\Persistence\Contract\ReportsDatabaseIdentity;
 use Kinetis\Persistence\Contract\SqlLink;
 use Kinetis\Persistence\Contract\SqlTransaction;
 use Kinetis\Async\Timer;
+use Kinetis\Persistence\Exception\TransactionException;
 use Kinetis\Persistence\TransactionGuard;
 use Kinetis\Queue\ClearableQueueInterface;
 use Kinetis\Queue\DisposableQueueInterface;
@@ -114,6 +116,27 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
             throw new \InvalidArgumentException(
                 "SqlQueue needs a visibilityTimeoutSeconds of at least 1, got {$visibilityTimeoutSeconds}.",
             );
+        }
+    }
+
+    /**
+     * The database this queue's link writes `kinetis_queue_jobs` to, as
+     * {@see ReportsDatabaseIdentity} names it, or null when the link does
+     * not report one. A transaction with an equal identity reaches the
+     * same database, so pushOn() on it writes the row this queue pops.
+     */
+    public function databaseIdentity(): ?string
+    {
+        if (!$this->db instanceof ReportsDatabaseIdentity) {
+            return null;
+        }
+
+        // An ORM SessionTransaction reports the identity, and throws when
+        // the transaction it wraps has none.
+        try {
+            return $this->db->databaseIdentity();
+        } catch (TransactionException) {
+            return null;
         }
     }
 

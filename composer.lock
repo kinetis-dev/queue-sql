@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bd20174ff9a6e3ad3bd52a134f3e657c",
+    "content-hash": "50d5e5ebb77a4fe261b9dfaec8c402e4",
     "packages": [
         {
             "name": "graham-campbell/result-type",
@@ -203,12 +203,15 @@
             "dist": {
                 "type": "path",
                 "url": "../persistence",
-                "reference": "c40bf956de544b11df784335293fec96f260b764"
+                "reference": "709e5d0dd0ca99e4c7832494583656d614c436fb"
             },
             "require": {
                 "php": ">=8.4 <8.6",
                 "psr/log": "^3.0.2",
                 "revolt/event-loop": "^1.0.9"
+            },
+            "conflict": {
+                "kinetis/orm": "<1.17.0"
             },
             "require-dev": {
                 "infection/infection": "^0.35.15",
