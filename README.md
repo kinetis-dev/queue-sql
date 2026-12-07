@@ -24,9 +24,9 @@ API-first applications, developed in the
 
 Adds MySQL/Postgres as a queue backend, riding an existing database
 instead of a separate service. `push()`/`pop()`/`ack()`/`release()`/`fail()`
-work exactly like any other backend — only your configuration changes.
+work exactly like any other backend; only your configuration changes.
 `pop()` relies on `SELECT ... FOR UPDATE SKIP LOCKED` to guarantee two
-workers never receive the same job — MySQL 8.0+ or MariaDB 10.6+.
+workers never receive the same job (MySQL 8.0+ or MariaDB 10.6+).
 
 ```php
 use Kinetis\Config\Config;
@@ -52,9 +52,9 @@ directory with a timestamp prefix, then run `vendor/bin/kinetis migrate`.
 `SqlQueue` declares `Kinetis\Queue\ClearableQueueInterface`. Clearing
 deletes every row on the queue whose `reserved_at` is null, and reports
 how many the `DELETE` removed. That is narrower than what `size()`
-counts: an expired reservation — one older than
-`QUEUE_VISIBILITY_TIMEOUT_SECONDS` — counts as waiting and `pop()` may
-reclaim it, but `clear()` still leaves it alone — the worker holding it
+counts: an expired reservation (one older than
+`QUEUE_VISIBILITY_TIMEOUT_SECONDS`) counts as waiting and `pop()` may
+reclaim it, but `clear()` still leaves it alone: the worker holding it
 may simply be slow, and still has a settlement to make.
 
 Every reservation and every timeout reclaim writes a fresh random
@@ -66,7 +66,7 @@ reports as a lost delivery instead of settling somebody else's.
 
 `SqlQueue` also declares `Kinetis\Queue\RenewableQueueInterface`, so
 `queue:work` restamps a running job's `reserved_at` at half
-`QUEUE_VISIBILITY_TIMEOUT_SECONDS` — one `UPDATE` under the same row-id
+`QUEUE_VISIBILITY_TIMEOUT_SECONDS` with one `UPDATE` under the same row-id
 and token predicate, touching neither `attempts` nor `available_at`. The
 setting therefore sizes crash recovery, not job duration. A reservation
 still expires under a job whose worker died and under a handler that
@@ -94,7 +94,7 @@ The row becomes visible and durable only if that transaction commits. A
 throw before the commit rolls it back with the rest of the work, and a
 `COMMIT` that fails leaves the outcome unknown, the same as for every
 other statement in the transaction. `pushOn()` runs one statement on the
-transaction you give it and nothing else — it never commits, rolls back,
+transaction you give it and nothing else: it never commits, rolls back,
 nests, or reaches for the queue's own connection, so ending the
 transaction stays yours.
 
@@ -133,12 +133,12 @@ link stays yours. See
 
 `pushOn()` takes any `Kinetis\Persistence\Contract\SqlTransaction`. A
 `kinetis/orm` transaction session passes its `SessionTransaction` as the
-callback's second argument — see
+callback's second argument; see
 [kinetis.dev/docs/orm.html](https://kinetis.dev/docs/orm.html#enqueueing-a-job-with-the-session)'s
 "Enqueueing a job with the session".
 
 To hand work to Redis, SQS or RabbitMQ, or to a broadcast, atomically with
-your writes, `pushOn()` a relay job whose handler does that step — see
+your writes, `pushOn()` a relay job whose handler does that step; see
 [kinetis.dev/docs/queue-sql.html](https://kinetis.dev/docs/queue-sql.html#handing-off-to-another-backend-atomically)'s
 "Handing off to another backend atomically".
 
@@ -194,4 +194,4 @@ Requires PHP 8.4 or 8.5, [`kinetis/framework`](https://github.com/kinetis-dev/fr
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

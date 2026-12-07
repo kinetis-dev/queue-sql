@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * SqlQueue's SQL generation or query correctness (that stays
  * real-backend-only, per SqlQueueTest's own docblock and this package's
  * established "swap the storage, not the whole system" discipline), only
- * that push()'s control flow around telemetry is safe — the actual
+ * that push()'s control flow around telemetry is safe: the actual
  * INSERT happens exactly once and push() returns normally even when the
  * jobPushEnded() telemetry call that follows a successful send fails.
  * kinetis/queue's own SyncQueue test proves the identical containment
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 final class SqlQueuePushTelemetryTest extends TestCase
 {
     /**
-     * Telemetry::global() is a real per-process singleton — restore a
+     * Telemetry::global() is a real per-process singleton; restore a
      * clean one afterward, or a later, unrelated test would silently
      * observe it.
      */
@@ -48,18 +48,18 @@ final class SqlQueuePushTelemetryTest extends TestCase
         $link = new RecordingSqlLink();
         $queue = new SqlQueue($link);
 
-        // push() itself must not throw — the send succeeded, and the
+        // push() itself must not throw: the send succeeded, and the
         // ending telemetry hook's own failure is Telemetry's to contain,
         // never push()'s to report.
         $queue->push(new RecordingJob('hello'), queue: 'default', maxAttempts: 3);
 
-        self::assertCount(1, $link->executed, 'the INSERT ran exactly once — not duplicated, not skipped');
+        self::assertCount(1, $link->executed, 'the INSERT ran exactly once, not duplicated, not skipped');
         self::assertStringContainsString('INSERT INTO', $link->executed[0][0]);
     }
 
     /**
      * QueueContract::assertValidPushArguments() must run before
-     * Telemetry::global()->jobPushStarted() is ever called — proven
+     * Telemetry::global()->jobPushStarted() is ever called, proven
      * directly: a telemetry backend whose jobPushStarted() throws
      * unconditionally would surface *its own* RuntimeException instead of
      * the real validation failure if the ordering were ever reversed, and

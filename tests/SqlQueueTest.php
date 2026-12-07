@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * Input validation and row decoding — pure PHP that throws before $db is
+ * Input validation and row decoding: pure PHP that throws before $db is
  * ever touched, or from a hand-built row, so a real database has nothing
  * to prove here that a fast unit test can't prove faster. What a database
  * does have to prove (priority cycling, the concurrent
@@ -188,7 +188,7 @@ final class SqlQueueTest extends TestCase
 
     /**
      * rowToQueuedJob() is where a corrupted row's malformed attempts/
-     * max_attempts value is actually caught — proven directly with a
+     * max_attempts value is actually caught, proven directly with a
      * hand-built row array (no real database needed, since this method
      * was extracted specifically to make that possible), so the wiring
      * between it and QueueContract::storedInt() is exercised
@@ -232,7 +232,7 @@ final class SqlQueueTest extends TestCase
      * A stored completed-attempts count of exactly PHP_INT_MAX is a
      * valid integer, but rowToQueuedJob()'s `+ 1` would overflow it to a
      * float and fail QueuedJob's typed constructor with a TypeError. The
-     * decode path rejects it as corrupted storage instead — in the
+     * decode path rejects it as corrupted storage instead, in the
      * string form many database drivers return a column as.
      */
     public function test_row_to_queued_job_rejects_a_stored_attempts_value_of_php_int_max(): void
@@ -288,7 +288,7 @@ final class SqlQueueTest extends TestCase
 
     /**
      * A JSON *list* args column value ('["value"]', no object keys) is a
-     * real, distinct malformed shape from "not an object at all" above —
+     * real, distinct malformed shape from "not an object at all" above;
      * storedJsonArray()'s own is_array() check would have accepted
      * it. Confirming it throws MalformedQueuedJobDataException here, from
      * rowToQueuedJob() itself (the exact function
@@ -351,7 +351,7 @@ final class SqlQueueTest extends TestCase
     /**
      * A prior version of this method silently mapped a present but
      * non-string metadata column value to null ("no metadata"), rather
-     * than rejecting it — a real, corrupted integer/array/object column
+     * than rejecting it: a real, corrupted integer/array/object column
      * value was accepted as though metadata had never been stored at
      * all, contrary to the shared string-to-string map contract every
      * other backend's own metadata field is held to. This proves every
@@ -378,8 +378,8 @@ final class SqlQueueTest extends TestCase
     /**
      * This class's own fixed table schema always selects the
      * `max_attempts` column, so its outright absence from the row array
-     * — not merely a present SQL NULL, which legitimately means "no
-     * override" — is a sign of a hand-built row or a genuine schema
+     * (not merely a present SQL NULL, which legitimately means "no
+     * override") is a sign of a hand-built row or a genuine schema
      * drift, either way corrupted storage this backend has never seen
      * before.
      */
@@ -425,7 +425,7 @@ final class SqlQueueTest extends TestCase
 
     /**
      * The counterpart: the same instance, the same timeout, and size()
-     * does count an expired reservation — so the difference above is
+     * does count an expired reservation, so the difference above is
      * clear()'s own rule rather than the timeout going unread.
      */
     public function test_size_still_counts_a_reservation_past_the_visibility_timeout(): void
@@ -491,7 +491,7 @@ final class SqlQueueTest extends TestCase
 
     /**
      * One fenced UPDATE: `reserved_at` restamped to the worker's own
-     * clock — the clock the reservation itself was written with — for
+     * clock (the clock the reservation itself was written with) for
      * the row id and reservation token this delivery names, and nothing
      * else. Neither `attempts` nor `available_at` moves: a renewal
      * consumes nothing and schedules nothing.

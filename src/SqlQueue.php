@@ -32,7 +32,7 @@ use Throwable;
  * and Postgres 9.5+ support identically, so there is no dialect to
  * isolate.
  *
- * Requires the `kinetis_queue_jobs` table — see
+ * Requires the `kinetis_queue_jobs` table; see
  * resources/migrations/create_kinetis_queue_jobs_table.{mysql,pgsql}.php.stub.
  * Two stubs, not one, because auto-incrementing primary key syntax is not
  * portable and migrations are raw SQL by design. The table is application
@@ -42,7 +42,7 @@ use Throwable;
  * A fresh TransactionGuard is constructed per pop() call. This class lives
  * for the worker's whole lifetime, and TransactionGuard's `$open`
  * bookkeeping array is only cleared by rollbackDangling(), which nothing
- * here calls — every transaction opened here closes in the same method. A
+ * here calls; every transaction opened here closes in the same method. A
  * throwaway instance has nothing to leak.
  *
  * SQL has no "block until a row appears" primitive, so pop()'s blocking
@@ -59,10 +59,10 @@ use Throwable;
  * $visibilityTimeoutSeconds is the finite reclaim window for a row whose
  * worker crashed between pop() and settlement: reserveNext() also matches
  * a row whose `reserved_at` is older than `now - $timeout` and increments
- * `attempts` on reclaim. The window is renewed while its job runs — this
+ * `attempts` on reclaim. The window is renewed while its job runs (this
  * queue declares Kinetis\Queue\RenewableQueueInterface and QueueWorker
  * rewrites `reserved_at` at half the window for as long as the handler is
- * running — so the setting sizes how long a *crashed* worker's row waits,
+ * running), so the setting sizes how long a *crashed* worker's row waits,
  * not how long a job may take. Delivery is still at-least-once, so keep
  * handlers idempotent. `reserved_at` is written and compared against this
  * process's own `time()`, not the database's clock, so skew between
@@ -157,8 +157,8 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
      *
      * The INSERT becomes visible and durable only if the caller commits.
      * A throw before the commit rolls this row back with the caller's
-     * other work, and a COMMIT that fails leaves the transaction — this
-     * row with it — at the unknown outcome
+     * other work, and a COMMIT that fails leaves the transaction (this
+     * row with it) at the unknown outcome
      * {@see \Kinetis\Persistence\Contract\SqlTransaction} describes.
      *
      * $transaction is the only thing this runs SQL on. It is not
@@ -215,7 +215,7 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
                     $serialized['class'],
                     // PRESERVE_ZERO_FRACTION: without it, an integral-valued
                     // float argument (4.0) encodes as "4" and decodes back
-                    // as an int — a silent type change JobSerializer's own
+                    // as an int, a silent type change JobSerializer's own
                     // portable-value contract promises never happens.
                     json_encode($serialized['args'], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION),
                     $queue,
@@ -352,7 +352,7 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
 
     /**
      * Clears the reservation, credits the attempt for this delivery only,
-     * and moves `available_at` to `now + $delaySeconds` — the same column
+     * and moves `available_at` to `now + $delaySeconds`: the same column
      * and the same UTC `Y-m-d H:i:s` format push() writes a delayed
      * enqueue with, and the one reserveNext() already requires to be due
      * before it will reserve a row. A delayed retry therefore needs no
@@ -390,8 +390,8 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
     }
 
     /**
-     * Restamps `reserved_at` to this worker's own `time()` — the same
-     * clock reserveNext() wrote and compares against — for the one row
+     * Restamps `reserved_at` to this worker's own `time()` (the same
+     * clock reserveNext() wrote and compares against) for the one row
      * this delivery holds. The reservation token in the predicate is the
      * fence: a row another worker has since reclaimed carries a
      * different token and is left alone.
@@ -418,7 +418,7 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
      * Shared by ack()/fail() (a real QueuedJob's own receipt) and the
      * malformed-row settlement path in pollUntilFoundOrTimedOut() (the
      * receipt reserveNext() just wrote for the row a decode failure was
-     * caught for) — the same fenced DELETE either way, just reached from
+     * caught for): the same fenced DELETE either way, just reached from
      * two different starting shapes. The malformed path is fenced like
      * any other: a reclaim between reserving the row and failing to
      * decode it makes that row somebody else's, and deleting it would
@@ -434,8 +434,8 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
 
     /**
      * A settlement matches on the primary key, so it affects exactly one
-     * row or none at all. None means the delivery is over — settled
-     * through another call, or reclaimed once its reservation expired —
+     * row or none at all. None means the delivery is over (settled
+     * through another call, or reclaimed once its reservation expired)
      * and nothing was written. Anything other than 1, a driver reporting
      * no count included, is that same "not this delivery's row" answer.
      */
@@ -460,10 +460,10 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
     }
 
     /**
-     * Unreserved rows on this queue, delayed ones included — a job still
+     * Unreserved rows on this queue, delayed ones included: a job still
      * inside its push() delay is outstanding work even though no worker
      * can pop it yet. Rows a worker holds (`reserved_at` set) belong to
-     * that worker and are excluded — with the same expired-reservation
+     * that worker and are excluded, with the same expired-reservation
      * carve-out pop() applies: a reservation older than the visibility
      * timeout is reclaimable, so the job counts as waiting again.
      */
@@ -515,7 +515,7 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
     /**
      * The "waiting" predicate size() reports on, mirroring
      * reserveNext()'s own reserved-row handling so the two never
-     * disagree about which jobs a worker could still pick up — an
+     * disagree about which jobs a worker could still pick up, an
      * expired reservation included, since pop() can reclaim it. clear()
      * uses a narrower predicate of its own; see its docblock.
      *
@@ -533,7 +533,7 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
 
     /**
      * @param list<string> $queues checked in priority order via a portable
-     *     `ORDER BY CASE queue WHEN ? THEN 0 WHEN ? THEN 1 ... END` — not
+     *     `ORDER BY CASE queue WHEN ? THEN 0 WHEN ? THEN 1 ... END`, not
      *     MySQL's own FIELD(), which Postgres has no equivalent for
      * @return array<string, mixed>|null
      */
@@ -569,7 +569,7 @@ final class SqlQueue implements ClearableQueueInterface, DisposableQueueInterfac
 
             // A non-null reserved_at at this point means the row matched
             // via the stale-reclaim half of $reservedCondition, not a
-            // fresh reservation — see this class's own docblock for why
+            // fresh reservation; see this class's own docblock for why
             // that gets an attempts increment here and a fresh one doesn't.
             $isStaleReclaim = $row['reserved_at'] !== null;
 

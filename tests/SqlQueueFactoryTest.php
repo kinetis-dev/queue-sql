@@ -17,11 +17,11 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 /**
- * Construction only — ConnectionFactory::fromConfig() doesn't connect
+ * Construction only: ConnectionFactory::fromConfig() doesn't connect
  * eagerly (neither the native mysqli/pgsql drivers nor the PDO ones open
  * a socket in their own constructors), so this is safe to run with no
  * real database reachable. SqlQueue's own backend-specific correctness
- * is deliberately never unit-tested against a fake — see
+ * is deliberately never unit-tested against a fake; see
  * tests-integration/.
  */
 final class SqlQueueFactoryTest extends TestCase
@@ -120,7 +120,7 @@ final class SqlQueueFactoryTest extends TestCase
      * The concrete return type takes nothing away: the queue this
      * builds still satisfies the contracts `QueueFactory` and
      * `PackageBootstrap` hand out, and its enlisted push runs on the
-     * transaction it is given rather than the connection built here —
+     * transaction it is given rather than the connection built here,
      * which is what keeps this test offline.
      */
     public function test_the_built_queue_still_satisfies_the_shared_contracts_and_enlists_a_transaction(): void

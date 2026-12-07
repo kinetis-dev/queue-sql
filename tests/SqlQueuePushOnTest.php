@@ -28,7 +28,7 @@ use Throwable;
 final class SqlQueuePushOnTest extends TestCase
 {
     /**
-     * Telemetry::global() is a real per-process singleton — restore a
+     * Telemetry::global() is a real per-process singleton; restore a
      * clean one afterward, or a later, unrelated test would silently
      * observe it.
      */
@@ -77,7 +77,7 @@ final class SqlQueuePushOnTest extends TestCase
     /**
      * The transaction is an argument, not a link the queue adopts: the
      * very next push() goes back to the constructor link, and the
-     * transaction — which the caller may already have committed —
+     * transaction, which the caller may already have committed,
      * receives nothing more.
      */
     public function test_push_on_does_not_retain_the_transaction_for_later_pushes(): void
@@ -97,7 +97,7 @@ final class SqlQueuePushOnTest extends TestCase
      * One insertion path, proven from the outside: the same arguments
      * produce the same statement and the same bound envelope whichever
      * of the two entry points wrote it. The two timestamp columns are
-     * compared for shape only — both are read from `time()` at the
+     * compared for shape only: both are read from `time()` at the
      * moment of the call, so a second boundary between the two calls
      * would make equality a clock race rather than a contract.
      */
@@ -130,7 +130,7 @@ final class SqlQueuePushOnTest extends TestCase
 
     /**
      * Not merely "pushOn() also rejects this": the same exception, with
-     * the same message, out of the same validation call — and no
+     * the same message, out of the same validation call, and no
      * statement reaching either surface, so a rejected enqueue cannot
      * have written into the caller's transaction.
      *

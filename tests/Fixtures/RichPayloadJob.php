@@ -7,7 +7,7 @@ namespace Kinetis\QueueSql\Tests\Fixtures;
 use Kinetis\Queue\Job;
 
 /**
- * One constructor argument per rich/nested wire shape — used to prove
+ * One constructor argument per rich/nested wire shape, used to prove
  * SqlQueue's own real push() INSERT carries a
  * JobSerializer::serialize()-normalized payload through its own
  * json_encode() call losslessly, floats included.

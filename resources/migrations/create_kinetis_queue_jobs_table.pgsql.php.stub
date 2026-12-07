@@ -12,10 +12,10 @@ use Kinetis\Migrations\Migration;
 // Required by Kinetis\QueueSql\SqlQueue.
 //
 // BIGSERIAL is the Postgres equivalent of MySQL's BIGINT UNSIGNED
-// AUTO_INCREMENT — see the .mysql. sibling stub; migrations are raw SQL
+// AUTO_INCREMENT; see the .mysql. sibling stub; migrations are raw SQL
 // by design, so there is no shared, dialect-abstracted version of this
-// file. Postgres has no UNSIGNED integer type at all, and — unlike
-// MySQL — has no inline INDEX clause inside CREATE TABLE; an index needs
+// file. Postgres has no UNSIGNED integer type at all, and, unlike
+// MySQL, has no inline INDEX clause inside CREATE TABLE; an index needs
 // its own separate CREATE INDEX statement. Its default collation already
 // compares `queue` and `reserved_token` byte-exactly, which the MySQL
 // stub has to ask for.

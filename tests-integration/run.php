@@ -95,7 +95,7 @@ function runQueueChecks(string $backend, QueueInterface $queue): void
     $queue->ack($remaining);
 
     // The deadline/priority-sweep contract is validated the same way
-    // across every backend, via Kinetis\Queue\QueueContract — SqlQueue's
+    // across every backend, via Kinetis\Queue\QueueContract. SqlQueue's
     // own single combined priority query never even needed the
     // per-queue-loop fix RedisQueue/SqsQueue/RabbitMqQueue did, but it
     // shares this input validation with all of them.
@@ -142,7 +142,7 @@ function runSqlQueueVisibilityTimeoutChecks(MysqlLink $mysql): void
 
     // visibilityTimeoutSeconds=5 (not 2) is a deliberate margin, not an
     // arbitrary number: reserved_at is written and compared via PHP's own
-    // time(), whole-second granularity — a worst-case ~1s of truncation
+    // time(), whole-second granularity: a worst-case ~1s of truncation
     // slop plus the "not reclaimed yet" check's own up-to-1s poll window
     // meant a 2s timeout left near-zero real margin and flaked under CI
     // jitter. 5s (with sleep(7) below) gives ~3s of margin on both sides,
@@ -175,8 +175,8 @@ function runSqlQueueVisibilityTimeoutChecks(MysqlLink $mysql): void
  * KINETIS-63: a row that's already been reserved (its reserved_at set
  * inside reserveNext()'s own transaction) but turns out to be malformed
  * once decoded must not strand it forever, or crash the worker. Written
- * directly via a raw INSERT — not through push(), which would never
- * accept malformed data in the first place — the same "bypass the
+ * directly via a raw INSERT (not through push(), which would never
+ * accept malformed data in the first place), the same "bypass the
  * public API to simulate corrupted storage" a hand-edited row or a
  * non-Kinetis writer would produce. Verified against the real database,
  * not mocked: settleIfMalformed()'s own coordination logic is already

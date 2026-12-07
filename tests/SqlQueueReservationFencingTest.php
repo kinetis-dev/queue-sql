@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * that is over, so it must write nothing and say so.
  *
  * ReservableRowSqlLink models one row's reservation state and the
- * `id + reserved_token` predicate every settlement carries — enough to
+ * `id + reserved_token` predicate every settlement carries, enough to
  * drive the reclaim deterministically, with no timing to wait out. The
  * concurrency around it (FOR UPDATE SKIP LOCKED, the timeout comparison
  * itself) is proven against a real server in tests-integration/.
@@ -59,7 +59,7 @@ final class SqlQueueReservationFencingTest extends TestCase
             $tokens[] = $job->handle->token;
             $attempts[] = $job->attempts;
 
-            // The previous delivery is never settled — the worker
+            // The previous delivery is never settled: the worker
             // holding it crashed, which is what a timeout reclaims for.
             $link->reservationExpired = true;
         }
@@ -155,8 +155,8 @@ final class SqlQueueReservationFencingTest extends TestCase
      * The delayed retry is the existing fenced UPDATE writing one more
      * column: `available_at` moves to `now + $delaySeconds` in the same
      * `Y-m-d H:i:s` format push() writes, and the `id + reserved_token`
-     * predicate — the whole reason a late settlement cannot touch
-     * somebody else's row — is still on the statement.
+     * predicate (the whole reason a late settlement cannot touch
+     * somebody else's row) is still on the statement.
      */
     public function test_a_delayed_release_moves_available_at_without_giving_up_the_token_predicate(): void
     {
@@ -188,7 +188,7 @@ final class SqlQueueReservationFencingTest extends TestCase
     }
 
     /**
-     * A release with no delay still writes the column, as "due now" —
+     * A release with no delay still writes the column, as "due now":
      * the row's earlier `available_at` must not survive a retry and let
      * a future enqueue delay leak into it.
      */
@@ -218,7 +218,7 @@ final class SqlQueueReservationFencingTest extends TestCase
         $job = $queue->pop();
         self::assertInstanceOf(QueuedJob::class, $job);
 
-        // Deleted underneath the worker — a clear(), an operator, a
+        // Deleted underneath the worker: a clear(), an operator, a
         // settlement already made. Either way the affected-row count is
         // zero and there is nothing to report as settled.
         $link->row = null;

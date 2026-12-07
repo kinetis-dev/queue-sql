@@ -13,7 +13,7 @@ use RuntimeException;
 
 /**
  * Records every execute() and close() call without touching a real
- * database — the statements and the close count it captures are what a
+ * database; the statements and the close count it captures are what a
  * test reads its assertions off.
  * query()/beginTransaction() stay unreachable-and-throwing, the same
  * "never touched" idiom SqlQueueTest's own neverTouchedLink() already

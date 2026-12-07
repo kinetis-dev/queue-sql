@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * push()'s INSERT carries a JobSerializer::serialize() payload through
- * json_encode() with every value's type intact — a float above all,
+ * json_encode() with every value's type intact, a float above all,
  * since without JSON_PRESERVE_ZERO_FRACTION an integral-valued float
  * round-trips back as an int. RecordingSqlLink captures the bound
  * params without a live database. pop()'s decode side and

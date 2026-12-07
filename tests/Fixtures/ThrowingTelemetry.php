@@ -12,7 +12,7 @@ use Throwable;
 
 /**
  * Every hook is a no-op, matching NullTelemetry, except jobPushEnded()/
- * jobPushStarted() — each toggleable to throw, so a test can prove
+ * jobPushStarted(), each toggleable to throw, so a test can prove
  * SqlQueue::push()'s real INSERT is unaffected by a broken telemetry
  * backend without needing a real database. throwOnJobPushStarted also
  * doubles as an ordering proof: push() argument validation must run

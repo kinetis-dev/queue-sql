@@ -155,7 +155,7 @@ final class TransactionalDispatchTest extends TestCase
         $host = getenv($dialect === 'mysql' ? 'MYSQL_HOST' : 'POSTGRES_HOST');
 
         if ($host === false) {
-            self::markTestSkipped(($dialect === 'mysql' ? 'MYSQL_HOST' : 'POSTGRES_HOST') . ' is not set — real-backend tests are environment-gated.');
+            self::markTestSkipped(($dialect === 'mysql' ? 'MYSQL_HOST' : 'POSTGRES_HOST') . ' is not set; real-backend tests are environment-gated.');
         }
 
         return $host;

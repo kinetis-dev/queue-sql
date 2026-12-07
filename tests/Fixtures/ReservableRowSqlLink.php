@@ -220,7 +220,7 @@ final class ReservableRowSqlLink implements SqlLink
      * The predicate is read off the statement rather than assumed, so a
      * settlement that stopped naming the token matches on the row id
      * alone here, exactly as a real server would answer it. Both values
-     * are compared byte for byte — what the ascii_bin columns in the
+     * are compared byte for byte, which is what the ascii_bin columns in the
      * shipped MySQL stub buy against MySQL's own default collation.
      *
      * @param array<int|string, mixed> $params

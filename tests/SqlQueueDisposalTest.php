@@ -19,7 +19,7 @@ use ReflectionProperty;
 /**
  * Who closes the link, and when. Nothing here connects: neither the
  * driver constructors nor close() open a socket, so the whole file runs
- * with no database reachable — which is also what makes it the check
+ * with no database reachable, which is also what makes it the check
  * that disposal is safe before the queue's first statement.
  */
 final class SqlQueueDisposalTest extends TestCase
