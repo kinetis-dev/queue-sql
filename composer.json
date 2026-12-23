@@ -10,10 +10,10 @@
     ],
     "require": {
         "php": ">=8.5 <8.7",
-        "kinetis/framework": "dev-main",
-        "kinetis/queue": "dev-main",
-        "kinetis/persistence": "dev-main",
-        "kinetis/database-bridge": "dev-main"
+        "kinetis/framework": "^1.39.2",
+        "kinetis/queue": "^1.12.1",
+        "kinetis/persistence": "^1.10.1",
+        "kinetis/database-bridge": "^1.7.3"
     },
     "require-dev": {
         "infection/infection": "^0.35.16",
@@ -36,24 +36,6 @@
             "bootstrap": "Kinetis\\QueueSql\\PackageBootstrap"
         }
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../framework"
-        },
-        {
-            "type": "path",
-            "url": "../queue"
-        },
-        {
-            "type": "path",
-            "url": "../persistence"
-        },
-        {
-            "type": "path",
-            "url": "../database-bridge"
-        }
-    ],
     "config": {
         "sort-packages": true,
         "allow-plugins": {
